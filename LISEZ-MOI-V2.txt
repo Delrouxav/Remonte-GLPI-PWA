@@ -1,0 +1,1 @@
+V2.0.0 TEST — dossiers SAF / Chrome, sauvegardes AES-GCM, historique local. Restauration locale uniquement sur appareil jamais associé à Supabase. PDF via impression. Sauvegardes automatiques uniquement application ouverte et mot de passe activé. PWA : resélectionner les dossiers après rechargement. Paramètres locaux. Tester sur données fictives. APK non compilé.

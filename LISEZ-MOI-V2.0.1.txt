@@ -1,0 +1,1 @@
+V2.0.1 TEST : affichage version et export PDF direct dans dossier exports. Rapport direct par fiche, impression tableau conservée. Caractères hors WinAnsi : utiliser impression classique. Restauration Supabase toujours bloquée. Tests réels nécessaires.
