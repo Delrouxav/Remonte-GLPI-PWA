@@ -1,0 +1,1 @@
+V2.1.0 TEST : tableau de bord détaillé, période selon dernière intervention, notifications locales personnalisables. Historique local limité à 200. Paramètres de notifications locaux (pas encore synchronisés). Notifications uniquement application ouverte. Base V2.0.4 conservée.
