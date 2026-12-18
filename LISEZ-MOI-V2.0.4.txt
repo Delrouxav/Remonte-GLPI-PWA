@@ -1,0 +1,1 @@
+V2.0.4 TEST : panneau Supabase repliable, ouverture sur erreur, fermeture après première connexion réussie. Fusion de restauration V2.0.3 conservée : ajout uniquement, aucun remplacement ni suppression. Tests réels requis.

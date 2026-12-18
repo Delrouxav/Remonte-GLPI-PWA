@@ -1,0 +1,1 @@
+V2.0.3 TEST : affichage version, case Rester connecté explicite, cache PWA versionné. Session et restauration inchangées. PWA : publier tous les fichiers, fermer puis rouvrir, actualiser si nécessaire sans effacer les données du site. Tests réels requis.
