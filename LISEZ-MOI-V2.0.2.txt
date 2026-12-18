@@ -1,0 +1,1 @@
+V2.0.2 TEST : session facultative, jeton de renouvellement chiffré Android Keystore sur Android, stockage local navigateur sur PWA. Fusion de restauration additive uniquement : fiches existantes ignorées, aucune suppression ni écrasement. Synchronisation manuelle après fusion. Tester sur base fictive. Pas de transaction serveur globale. Compilation et tests réels non effectués.
