@@ -1,5 +1,5 @@
-const CACHE='remonte-glpi-pwa-210-test';
-const ASSETS=['./index.html','./dashboard210.js?v=210','./scanner.js?v=210','./bridge.js?v=210','./sync.js?v=210','./backup.js?v=210','./pwa.js?v=210','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='remonte-glpi-pwa-211-test';
+const ASSETS=['./index.html','./dashboard210.js?v=211','./scanner.js?v=211','./bridge.js?v=211','./sync.js?v=211','./backup.js?v=211','./pwa.js?v=211','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('remonte-glpi-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request,{cache:'no-cache'}).catch(()=>caches.open(CACHE).then(c=>c.match('./index.html'))));return}if(ASSETS.some(a=>new URL(a,self.registration.scope).href===u.href))e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)));});
