@@ -1,0 +1,1 @@
+V2.2.0 TEST — scan continu, session temporaire, alertes non bloquantes, préférences locales. Android : résultats transférés à la fermeture de la caméra. PWA : BarcodeDetector requis pour caméra, saisie/douchette sinon. Aucun SQL nouveau. Préférences non synchronisées. Vérifier compilation et essais réels. Ne pas désinstaller la version précédente.

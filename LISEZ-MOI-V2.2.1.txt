@@ -1,0 +1,1 @@
+V2.2.1 TEST — correction des libellés de version, boutons de test son/vibration. Android : signal natif commun, volume média, vibration 180 ms. PWA : selon navigateur et matériel. Aucun changement SQL ni des clés de stockage. Compilation et tests physiques à réaliser.

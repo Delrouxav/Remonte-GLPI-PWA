@@ -1,10 +1,106 @@
-Remonte GLPI PWA V1.3 — version de test
-Héberger les fichiers du dossier ensemble sur un hébergement HTTPS autorisé par votre organisation. Aucun serveur applicatif requis. Ouvrir index.html via cette adresse, puis installer le site depuis Edge ou Chrome. Ne pas ouvrir en file://.
-Le stockage navigateur est distinct de celui d’Electron. Sauvegarder les anciennes versions et commencer avec un profil PWA vide, sans importer le JSON avant la première récupération. Utiliser le même compte Supabase. Tester avec des fiches fictives uniquement et après autorisation pour les données professionnelles.
-Le scanner USB en mode clavier et la saisie manuelle sont conservés. La webcam et les photos utilisent BarcodeDetector si disponible; ZXing n’est pas fourni. La synchronisation reprend le code V1.4.1, non validé en conditions réelles. Connexion à refaire après fermeture. Le cache hors connexion nécessite une première visite réussie. Ne pas effacer les données du site. La synchronisation ne tourne pas lorsque l’application est fermée.
+REMONTE GLPI V2.3.0 TEST — 19/12/2026
+Base : V2.2.1 DÉFINITIVE (archives originales conservées).
+Android et PWA : même module bulk230.js. Android versionCode 18.
 
-Nouvelle version : resolution explicite des conflits de modification, archive locale des deux versions. Sauvegarder les deux appareils avant mise a jour. Les conflits de doublon ou suppression restent a traiter manuellement. Pas de fusion automatique.
+IMPORTANT — VERSION DE TEST, PAS ENCORE DÉFINITIVE
+Les 34 fonctionnalités du cahier des charges sont visées par cette évolution.
+Les scénarios de code ont été exercés avec des fiches fictives, dans Node.js
+avec un DOM et une API Supabase simulés. Le véritable moteur PostgreSQL,
+Vivaldi/Chrome installés, Android natif et la compilation APK n'ont pas été
+testés dans cet environnement. Ne pas considérer les 34 tests validés.
 
-Mise a jour : comparaison des differences et pause automatique pendant ouverture. Tests sur appareils requis.
+1. INSTALLATION DE LA MIGRATION
+- Garder les deux sauvegardes de la version stable et une sauvegarde chiffrée
+  des données. Préparer une COPIE de TEST de la base Supabase existante, avec
+  la même structure glpi_postes et les politiques de propriétaire existantes.
+- Dans SQL Editor du projet DE TEST, ouvrir Supabase_V2.3.0_TEST.sql (fourni
+  aussi séparément) et exécuter le contenu complet, en une fois.
+  Le script est transactionnel, ne modifie aucune fiche existante lors de
+  l'installation, ajoute des colonnes/tableaux d'audit et de conservation,
+  et protège les transitions corbeille et suppression définitive.
+  Si erreur SQL, ne pas déployer sur la base de production ; transmettre
+  le message exact pour correction.
+- Les archives conservent l'URL et la clé publique du Supabase précédent.
+  POUR UTILISER UNE BASE DE TEST DIFFÉRENTE : avant compilation/déploiement,
+  remplacer l'URL et la clé publique (publishable/anon) par celles du projet
+  test dans bridge.js (PWA) et
+  RemonteGLPI_Android/app/src/main/java/fr/remonte/glpi/MainActivity.java
+  (Android). Ne JAMAIS utiliser une clé service_role. Ne pas changer le
+  projet d'une installation déjà associée à un compte : ses données locales
+  et son identifiant de propriétaire doivent rester indépendants.
+- Pour les premiers tests isolés, utiliser une origine GitHub Pages et un
+  profil navigateur réservés aux tests ; côté Android construire un projet
+  de test dont applicationId est fr.remonte.glpi.test230 dans app/build.gradle,
+  ou utiliser un appareil de test neuf. Se connecter avec le compte de test.
+  Cette modification d'identifiant n'est PAS à conserver pour la future
+  mise à jour de la version habituelle.
+- Une fois la migration et l'application validées sur la copie de test,
+  préparer le passage de la base réelle (sauvegarde, même script), puis
+  mettre à jour tous les appareils. Ne pas laisser un ancien client
+  V2.2.1 modifier des fiches supprimées. Les clients anciens ne savent pas
+  restaurer les fiches depuis la corbeille.
 
-V1.3 : correction de names.pushconflictName. Conserver la même adresse HTTPS et les données du site. Fermer toutes les fenêtres de la PWA puis rouvrir pour activer le nouveau cache. Exporter une sauvegarde avant mise à jour.
+2. ANDROID
+- Extraire le ZIP. Dans Android Studio ouvrir le dossier RemonteGLPI_Android.
+- Synchroniser Gradle, puis Build > Build APK(s) comme pour V2.2.1.
+- Sur la base habituelle uniquement après validation de la migration,
+  installer par-dessus l'application précédente sans désinstaller,
+  avec la même signature et l'applicationId d'origine fr.remonte.glpi.
+- Attendre la synchronisation ; l'écran doit afficher V2.3.0 TEST et
+  conserver les fiches, réglages, dossiers et scanner.
+
+3. PWA
+- Extraire le ZIP PWA. Déployer les fichiers web à la racine du dépôt
+  correspondant à la PWA de test (index.html, JS, sw.js, icônes, manifeste).
+- Le service worker/cache est versionné 230-test. Actualiser et vérifier
+  l'affichage V2.3.0 TEST. Ouvrir puis fermer la PWA installée sur le bureau.
+- Tester en premier Vivaldi bureau, puis Chrome bureau, sans mélanger les
+  données de test et les données de travail.
+
+4. UTILISATION
+Depuis Postes / fiches :
+- Sélectionner une ou plusieurs fiches, ou Tout sélectionner (filtre).
+  Une fiche qui cesse de correspondre au filtre est désélectionnée.
+- Modifier la sélection : cocher uniquement les champs concernés, choisir
+  les valeurs, afficher l'aperçu, puis confirmer. Une valeur vide cochée
+  signifie effacer ce champ ; un champ non coché n'est pas touché.
+- Mettre en corbeille (depuis une fiche ou une sélection). La corbeille
+  est affichée au-dessus de la liste des postes ; restaurer une fiche
+  ou une sélection ; supprimer définitivement ou vider la corbeille.
+- La durée de conservation (30 jours par défaut) est partagée par compte.
+  Les fiche(s) échues sont signalées ; leur purge exige elle aussi les
+  deux confirmations. Il n'y a pas de purge automatique irréversible.
+- Historique détaillé : actualiser, filtrer par dates, matériel,
+  intervenant/auteur ; Exporter Excel dans le dossier exports configuré.
+  Les nouveaux changements sont enregistrés côté serveur. Les anciennes
+  interventions ne sont pas transformées en historique avant/après.
+- Configurer le dossier sauvegardes et déverrouiller la protection
+  chiffrée avec un mot de passe de 12 caractères minimum dans Outils.
+  Chaque opération protégée écrit Remonte_GLPI_AVANT_OPERATION...json :
+  données actives, corbeille récemment synchronisée et fiches visées
+  avant opération. Chiffrement AES-GCM vérifié par déchiffrement avant
+  enregistrement. La restauration historique existante reste une fusion
+  prudente des fiches ACTIVES de la sauvegarde ; elle ne réactive pas
+  les tombstones ni ne réimporte le journal d'audit.
+- Opérations groupées/corbeille : connexion Supabase requise, migration
+  appliquée, aucune fiche visée non synchronisée, aucun conflit en attente.
+  Maximum 500 fiches par opération. Les fonctions de saisie classique
+  restent disponibles hors ligne ; les nouvelles suppressions sont
+  protégées et ne sont donc pas réalisées hors ligne.
+- En cas de conflit, tout le lot est refusé par la transaction du serveur ;
+  actualiser/synchroniser, résoudre le conflit et vérifier un nouvel aperçu.
+  En cas de perte réseau après l'envoi, l'état peut être incertain :
+  synchroniser et vérifier l'historique AVANT tout nouvel essai.
+- Une suppression définitive efface le contenu métier de la fiche en
+  corbeille mais garde son identifiant et marqueur de purge, ainsi que
+  le journal et les sauvegardes, afin d'éviter sa résurrection et conserver
+  la traçabilité. Les sauvegardes anciennes ne sont pas effacées.
+  Une restauration qui créerait un doublon est refusée.
+- Le bouton historique "Tout effacer" est remplacé par l'ouverture de la
+  sélection, pour éviter de contourner la corbeille.
+
+5. TESTS
+Sur la base de test, vérifier avec des fiches fictives les 34 points figurant
+dans TESTS_V2.3.0.txt, puis effectuer le contrôle de non-régression.
+Aucune opération n'a été effectuée dans votre base Supabase réelle par
+l'assistant.

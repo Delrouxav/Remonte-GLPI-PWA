@@ -1,0 +1,68 @@
+REMONTE GLPI V2.3.0 TEST — RETOUR DE TEST
+Environnement : Android / PWA bureau Vivaldi / PWA bureau Chrome
+Date :
+Migration SQL sur base de test : OK / NON
+Version affichée : OK / NON
+Conservation des fiches, paramètres et dossiers : OK / NON
+Connexion Supabase : OK / NON
+
+Merci de mettre OK / NON / À VÉRIFIER pour chaque point.
+1. Sélection multiple (4)
+[ ] Case à cocher devant chaque matériel
+[ ] Tout sélectionner / Tout désélectionner
+[ ] Sélection selon les filtres actifs
+[ ] Compteur des matériels sélectionnés
+
+2. Modification groupée (7)
+[ ] Modification des intervenants
+[ ] Modification des contrôles du matériel
+[ ] Modification des commentaires
+[ ] Choix des champs à modifier, y compris valeur vide explicite
+[ ] Aperçu avant validation
+[ ] Confirmation avant enregistrement / annulation sans changement
+[ ] Conservation des champs non sélectionnés
+
+3. Corbeille sécurisée (9)
+[ ] Suppression individuelle et groupée vers la corbeille
+[ ] Affichage de la date de suppression
+[ ] Affichage de l'auteur de la suppression
+[ ] Restauration individuelle sans doublon
+[ ] Restauration groupée
+[ ] Suppression définitive avec double confirmation (annuler la 2e, puis tester)
+[ ] Vidage sécurisé de la corbeille
+[ ] Durée de conservation paramétrable, échéance et purge manuelle confirmée
+[ ] Compteur des matériels dans la corbeille
+
+4. Historique détaillé (7)
+[ ] Date et heure de chaque nouvelle modification
+[ ] Identification de l'intervenant et de l'auteur
+[ ] Ancienne et nouvelle valeur
+[ ] Historique des modifications groupées / ID du lot
+[ ] Historique des suppressions et restaurations
+[ ] Filtres par date, matériel et intervenant
+[ ] Export Excel de l'historique filtré, ouverture dans Excel
+
+5. Synchronisation et sécurité (7)
+[ ] Synchronisation de la corbeille Android ↔ Vivaldi ↔ Chrome
+[ ] Synchronisation de l'historique
+[ ] Gestion des conflits : modifier ailleurs après aperçu, vérifier refus du lot
+[ ] Sauvegarde chiffrée avant opération groupée : fichier présent, refus si verrouillé
+[ ] Exclusion des supprimés des compteurs actifs
+[ ] Actualisation automatique du tableau de bord
+[ ] Notifications après opérations groupées
+
+Contrôles supplémentaires avant passage en définitive :
+[ ] Refus d'une restauration créant un doublon
+[ ] Fiche purgée : impossible de la réactiver par une synchronisation ancienne
+[ ] Perte Internet : opération refusée ou état vérifiable par resynchronisation
+[ ] Aucune nouvelle opération hors ligne sans sauvegarde et connexion
+[ ] Même nombre de fiches actives et corbeille dans les trois environnements
+[ ] Import CSV/Excel et exports Excel/CSV/PDF
+[ ] Scanner classique et continu, son, vibration Android
+[ ] Tableau de bord, notifications, sauvegarde automatique, restauration
+[ ] Préférences locales des dossiers/scanner inchangées
+[ ] Reconnexion Supabase, conflits classiques
+[ ] PWA mémorise les dossiers et fonctionne depuis l'icône du bureau
+
+Résultat : ... / 34
+Remarques :

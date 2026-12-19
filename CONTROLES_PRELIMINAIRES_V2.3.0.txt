@@ -1,0 +1,18 @@
+REMONTE GLPI V2.3.0 TEST — Vérifications préliminaires
+11 scénarios automatisés réussis dans Node.js (DOM de test, API Supabase fictive, pont Android simulé).
+Ces tests ne valident pas le moteur SQL réel ni la compilation native ou l’affichage dans un vrai navigateur.
+
+OK : PWA : synchronisation simulée de trois fiches
+OK : Sélection filtrée, globale et désélection
+OK : Refus sans mot de passe, avant appel de mutation
+OK : Sauvegarde AES-GCM vérifiée puis modification groupée, conservation des autres champs
+OK : Android : pont natif simulé et réception des modifications PWA
+OK : Conflit simulé : lot refusé intégralement
+OK : Corbeille groupée, auteur, date, exclusion des compteurs et synchronisation
+OK : Restauration et réapparition sur les deux appareils
+OK : Durée de conservation partagée
+OK : Vidage sécurisé : aperçu et deux confirmations, marqueur de suppression
+OK : Historique, filtre intervenant, export Excel et notifications
+OK : classeur généré ouvert par openpyxl, 17 lignes et 10 colonnes.
+OK : vérification syntaxique Node.js de tous les scripts JS et cache PWA version 230.
+À réaliser : exécution SQL sur copie Supabase et essais Android/PWA sur appareils réels.
