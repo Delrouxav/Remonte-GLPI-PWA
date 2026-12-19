@@ -1,6 +1,6 @@
 (()=>{
 const K='glpi-backup-settings-v200', H='glpi-backup-history-v200';let cfg=JSON.parse(localStorage.getItem(K)||'{}'), dirs={}, password='', busy=false;
-const panel=document.createElement('section');panel.className='card';panel.innerHTML=`<h2>Sauvegardes et dossiers V2.3.0 TEST</h2><p>Choisir Documents/glpi pour les exports et Documents/sauvegardes/glpi pour les sauvegardes.</p><button id="gExportDir">Dossier exports</button> <button id="gBackupDir">Dossier sauvegardes</button><p id="gPaths"></p><label>Fréquence <select id="gFreq"><option value="0">Désactivée</option><option value="1">Chaque jour</option><option value="7">Chaque semaine</option><option value="30">Tous les 30 jours</option></select></label> <label>Conservation interne <select id="gKeep"><option>2</option><option>7</option><option>15</option><option>30</option></select></label><p><input id="gPass" type="password" autocomplete="off" placeholder="Mot de passe (12 caractères min.)"><button id="gUnlock">Activer pour cette session</button><button id="gLock">Verrouiller</button></p><button id="gBackup">Sauvegarde chiffrée</button><p id="gStatus" role="status"></p><div id="gHistory"></div><p>Automatisation uniquement lorsque l’application est ouverte et déverrouillée. PDF : export direct ou impression classique.</p>`;$('tools').prepend(panel);
+const panel=document.createElement('section');panel.className='card';panel.innerHTML=`<h2>Sauvegardes et dossiers V2.3.1 TEST</h2><p>Choisir Documents/glpi pour les exports et Documents/sauvegardes/glpi pour les sauvegardes.</p><button id="gExportDir">Dossier exports</button> <button id="gBackupDir">Dossier sauvegardes</button><p id="gPaths"></p><label>Fréquence <select id="gFreq"><option value="0">Désactivée</option><option value="1">Chaque jour</option><option value="7">Chaque semaine</option><option value="30">Tous les 30 jours</option></select></label> <label>Conservation interne <select id="gKeep"><option>2</option><option>7</option><option>15</option><option>30</option></select></label><p><input id="gPass" type="password" autocomplete="off" placeholder="Mot de passe (12 caractères min.)"><button id="gUnlock">Activer pour cette session</button><button id="gLock">Verrouiller</button></p><button id="gBackup">Sauvegarde chiffrée</button><p id="gStatus" role="status"></p><div id="gHistory"></div><p>Automatisation uniquement lorsque l’application est ouverte et déverrouillée. PDF : export direct ou impression classique.</p>`;$('tools').prepend(panel);
 const status=s=>$('gStatus').textContent=s, store=()=>localStorage.setItem(K,JSON.stringify(cfg));$('gFreq').value=cfg.freq||'0';$('gKeep').value=cfg.keep||'7';for(const id of ['gFreq','gKeep'])$(id).onchange=()=>{cfg.freq=$('gFreq').value;cfg.keep=$('gKeep').value;store()};
 const labels={exports:'Exports',backups:'Sauvegardes'}, permissions={}, revisions={exports:0,backups:0};
 let dbPromise;
@@ -26,6 +26,7 @@ async function backup(auto=false){if(busy||!password)return;if(auto&&(!Number(cf
 
 // Sauvegarde de sécurité obligatoire, chiffrée, vérifiée et écrite avant toute mutation du lot.
 window.glpiExportAudit230=async blob=>{const name=await write('Remonte_GLPI_Historique.xlsx',blob,'exports');status('Historique exporté : '+name);return name};
+window.glpiSafetyStatus231=()=>({unlocked:!!password,busy});
 window.glpiSafety230=async context=>{
  if(busy)throw Error('Sauvegarde déjà en cours');
  if(!password)throw Error('Active le mot de passe de sauvegarde (12 caractères minimum) dans Outils');
@@ -37,6 +38,7 @@ window.glpiSafety230=async context=>{
    if(JSON.stringify(verified)!==JSON.stringify(d))throw Error('Contrôle intégrité échoué');
    if(password!==pass)throw Error('Protection verrouillée');
    const name=await write('Remonte_GLPI_AVANT_OPERATION.json',new Blob([JSON.stringify(data)],{type:'application/json'}),'backups');
+   if(password!==pass)throw Error('Protection verrouillée : sauvegarde conservée, opération non envoyée');
    status('Sauvegarde de sécurité vérifiée : '+name);
    return name;
  }finally{busy=false}

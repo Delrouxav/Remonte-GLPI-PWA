@@ -1,0 +1,53 @@
+REMONTE GLPI V2.3.1 TEST — CONTRÔLES CIBLÉS
+À faire d'abord sur PWA bureau Vivaldi, puis Android et Chrome.
+Utiliser uniquement une fiche fictive de test pour les opérations.
+
+[ ] Version V2.3.1 TEST dans l'application, Supabase et Outils
+[ ] Conservation des fiches, listes, réglages et dossiers
+[ ] Supabase connecté : voyant vert après synchronisation
+[ ] Déverrouiller le mot de passe de sauvegarde pour la session
+[ ] Créer une fiche fictive et attendre sa synchronisation
+[ ] Depuis sa fiche, cliquer Mettre en corbeille : aperçu correct
+[ ] Cliquer Annuler : fiche conservée
+[ ] Recommencer au moment où la synchronisation est en cours
+[ ] L'aperçu attend puis s'ouvre normalement
+[ ] Attendre plus de 30 secondes dans l'aperçu : pas de blocage
+[ ] Confirmer : sauvegarde chiffrée présente et fiche en corbeille
+[ ] Vérifier la corbeille et les compteurs sur les autres appareils
+[ ] Restaurer la fiche fictive ; elle redevient active partout
+[ ] Mettre à nouveau la fiche fictive en corbeille
+[ ] Verrouiller le chiffrement, puis ouvrir sa suppression définitive
+[ ] Confirmation désactivée et bouton Ouvrir les sauvegardes visible
+[ ] Activer le mot de passe pour la session puis revenir à la corbeille
+[ ] Aperçu de suppression définitive et deux confirmations
+[ ] Sauvegarde de sécurité présente ; fiche fictive retirée de la corbeille
+[ ] Pas de résurrection après synchronisation Android / PWA
+[ ] Historique des opérations et export Excel fonctionnels
+[ ] Modification groupée : champs choisis uniquement, aperçu, confirmation
+[ ] Quitter la liste pendant une vérification : aucun aperçu tardif, aucune mutation
+[ ] En cas de conflit, aucune modification groupée partielle
+[ ] Exports Excel/CSV/PDF, scanner, tableau de bord, sauvegardes et alertes OK
+
+Ne pas supprimer les anciennes fiches pour faire ces essais.
+Si blocage : noter le message précis affiché dans Supabase et dans l'aperçu.
+Le mot de passe ne doit jamais être transmis à l'assistant.
+
+Contrôles automatisés locaux :
+OK : PWA : synchronisation simulée de trois fiches
+OK : Sélection filtrée, globale et désélection
+OK : Refus sans mot de passe, avant appel de mutation
+OK : Sauvegarde AES-GCM vérifiée puis modification groupée, conservation des autres champs
+OK : Android : pont natif simulé et réception des modifications PWA
+OK : Conflit simulé : lot refusé intégralement
+OK : Corbeille groupée, auteur, date, exclusion des compteurs et synchronisation
+OK : Restauration et réapparition sur les deux appareils
+OK : Durée de conservation partagée
+OK : Vidage sécurisé : aperçu et deux confirmations, marqueur de suppression
+OK : Historique, filtre intervenant, export Excel et notifications
+OK : Protection verrouillée : confirmation désactivée, raccourci direct Outils, aucun envoi
+OK : Course avec synchronisation active : attente, aperçu, suspension pendant la confirmation, reprise après annulation, aucun envoi
+OK : Erreur temporaire de lecture Supabase affichée précisément ; récupération avant aperçu, sans relancer SQL
+OK : Schéma incomplet identifié distinctement d’une panne de synchronisation
+OK : Fiche ouverte pendant la synchronisation : récupération lors du retour à la liste et ouverture de la corbeille
+OK : Navigation pendant l’attente : aperçu annulé, aucune opération envoyée
+OK : Android simulé : protection verrouillée, attente de synchronisation et aperçu ouvrable sans mutation

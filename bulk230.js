@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const selected=new Set(),trashSelected=new Set();
-let audit=[],auditLoading=false,auditLoaded=false,batchRunning=false,preview=null;
+let audit=[],auditLoading=false,auditLoaded=false,batchRunning=false,opening231=false,nav231=0,preview=null;
 const el=(tag,txt,cls)=>{let e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const btn=(txt,fn,cls='btn secondary small')=>{let b=el('button',txt,cls);b.type='button';b.onclick=fn;return b};
 const fmt=v=>v===null||v===undefined||v===''?'—':typeof v==='object'?JSON.stringify(v):String(v);
@@ -20,7 +20,8 @@ const css=el('style');css.textContent=`
 .g230tablewrap{overflow:auto;max-height:45vh}
 .g230table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;overflow-wrap:anywhere}
 .g230table td,.g230table th{padding:9px;border-bottom:1px solid #dce4ef;vertical-align:top}
-.g230table th{background:#edf3fa;position:sticky;top:0}
+.g230table th{background:#edf3fa;position:sticky;top:0;white-space:nowrap;overflow-wrap:normal}
+.g230dialog .g230table{min-width:420px}
 .g230field{display:grid;grid-template-columns:24px minmax(100px,1fr) minmax(110px,1fr);align-items:center;gap:8px;margin:6px 0}
 .g230field input:not([type=checkbox]),.g230field select{min-width:0;width:100%;box-sizing:border-box;font:inherit}
 .g230dialog{box-sizing:border-box;width:min(760px,94vw);max-height:90vh;overflow:auto;border:1px solid #cad6e5;border-radius:15px;padding:18px;background:white;color:#172c52}
@@ -52,15 +53,15 @@ function decorate(){
      wrapper=el('div',undefined,'g230row');b.before(wrapper);check=el('input');check.type='checkbox';check.dataset.glpiSelect=id;check.setAttribute('aria-label','Sélectionner '+(rows[i][0]||meta[i].inventory||'la fiche'));
      check.onchange=()=>{if(check.checked)selected.add(id);else selected.delete(id);selectionState()};wrapper.append(check,b);
    }else check=wrapper.querySelector('input');
-   check.checked=selected.has(id);check.disabled=batchRunning;
+   check.checked=selected.has(id);check.disabled=batchRunning||opening231;
  }
  selectionState();
 }
 function selectionState(){
  const n=selected.size;selectedCount.textContent=n+' sélectionné(s)';
- mod.disabled=remove.disabled=!n||batchRunning;clear.disabled=!n||batchRunning;selectAll.disabled=!visibleIds().length||batchRunning;
+ mod.disabled=remove.disabled=!n||batchRunning||opening231;clear.disabled=!n||batchRunning||opening231;selectAll.disabled=!visibleIds().length||batchRunning||opening231;
  const s=window.glpiState230();
- info.textContent=!s.connected?'Connecte Supabase pour les opérations protégées.':!s.ready?'Synchronise Supabase après installation du script SQL V2.3.0.':s.conflict?'Résous les conflits dans le panneau Supabase avant toute opération groupée.':'Sélection limitée aux fiches affichées. Sauvegarde chiffrée obligatoire avant validation.';
+ info.textContent=opening231?'Vérification de la sélection et de la synchronisation…':s.reason||'Sélection limitée aux fiches affichées. Sauvegarde chiffrée obligatoire avant validation.';
 }
 const trash=el('details',undefined,'g230panel');trash.id='trash230';
 const trashTitle=el('summary','Corbeille (0)');const trashText=el('p',undefined,'g230notice');
@@ -84,17 +85,17 @@ function expired(){const st=window.glpiState230();return st.trash.filter(r=>Date
 function drawTrash(){
  const s=window.glpiState230(),items=s.trash.sort((a,b)=>String(b.deleted_at).localeCompare(String(a.deleted_at)));
  trashTitle.textContent='Corbeille ('+items.length+')';if(document.activeElement!==keep)keep.value=String(s.days);
- keep.disabled=keepSave.disabled=!s.ready||s.busy||batchRunning;
+ keep.disabled=keepSave.disabled=!s.ready||s.busy||batchRunning||opening231||s.conflict;
  const valid=new Set(items.map(r=>r.id));for(const id of trashSelected)if(!valid.has(id))trashSelected.delete(id);
  trashCount.textContent=trashSelected.size+' sélectionné(s)';
- const disabled=!s.ready||batchRunning||s.busy||s.conflict;
+ const disabled=!s.connected||batchRunning||opening231||s.conflict;
  for(const b of [restoreTrash,purgeTrash])b.disabled=disabled||!trashSelected.size;
- emptyTrash.disabled=allTrash.disabled=disabled||!items.length;noTrash.disabled=!trashSelected.size||batchRunning;expireTrash.disabled=disabled||!expired().length;
- trashText.textContent=!s.connected?'Connecte Supabase pour consulter la corbeille.':!s.ready?'Corbeille indisponible : vérifie la migration SQL et la synchronisation.':expired().length+' fiche(s) arrivées à échéance.';
+ emptyTrash.disabled=allTrash.disabled=disabled||!items.length;noTrash.disabled=!trashSelected.size||batchRunning||opening231;expireTrash.disabled=disabled||!expired().length;
+ trashText.textContent=opening231?'Vérification de la sélection et de la synchronisation…':s.reason||expired().length+' fiche(s) arrivées à échéance.';
  trashList.replaceChildren();
  if(!items.length){trashList.append(el('p',s.ready?'Corbeille vide.':'Aucune donnée chargée.'));return}
  for(const r of items){
-   const line=el('div',undefined,'g230trashitem'),c=el('input');c.type='checkbox';c.checked=trashSelected.has(r.id);c.disabled=batchRunning;c.setAttribute('aria-label','Sélectionner '+name(r));c.onchange=()=>{if(c.checked)trashSelected.add(r.id);else trashSelected.delete(r.id);drawTrash()};
+   const line=el('div',undefined,'g230trashitem'),c=el('input');c.type='checkbox';c.checked=trashSelected.has(r.id);c.disabled=batchRunning||opening231;c.setAttribute('aria-label','Sélectionner '+name(r));c.onchange=()=>{if(c.checked)trashSelected.add(r.id);else trashSelected.delete(r.id);drawTrash()};
    const details=el('div'),title=el('strong',name(r));
    details.append(title,el('p','Inventaire : '+fmt(r.inventaire)+' · Série : '+fmt(r.numero_serie)),el('p','Supprimé le '+when(r.deleted_at)+' par '+(r.deleted_by230||'Auteur non enregistré (ancienne version)'),'g230notice'));
    if(Date.now()-new Date(r.deleted_at).getTime()>=s.days*86400000)details.append(el('p','Conservation arrivée à échéance','g230notice'));
@@ -146,14 +147,31 @@ function makeXlsx(data){
 // Aperçu modal, champs indépendants, choix de vider explicitement et confirmation du risque.
 const dialog=el('dialog',undefined,'g230dialog');dialog.id='action230';document.body.append(dialog);
 const titles={edit:'Modification groupée',trash:'Mettre en corbeille',restore:'Restaurer',purge:'Suppression définitive',expire:'Supprimer les fiches échues'};
+window.glpiPauseSync231=()=>opening231||dialog.open;
 dialog.addEventListener('cancel',e=>{if(batchRunning)e.preventDefault()});
-function openAction(action,ids){
- if(batchRunning||!ids.length)return;
+dialog.addEventListener('close',()=>window.glpiResumeSync231?.());
+async function openAction(action,ids){
+ if(batchRunning||opening231||dialog.open||!ids.length)return;
+ const nav=nav231,search=$('search').value,filter=$('filterStatus').value;
+ const stillRequested=()=>nav===nav231&&currentTab==='posts'&&$('search').value===search&&$('filterStatus').value===filter;
  let before;
- try{before=window.glpiSelection230(ids,action)}catch(e){alert(e.message);return}
+ opening231=true;decorate();drawTrash();
+ try{before=await window.glpiPrepareSelection231(ids,action,stillRequested)}
+ catch(e){if(stillRequested())alert(e.message);return}
+ finally{opening231=false;decorate();drawTrash();window.glpiResumeSync231?.()}
+ if(!stillRequested())return;
  const title=el('h2',titles[action]+' — '+before.length+' fiche(s)');dialog.replaceChildren(title);
  const fields=el('div'),previewBtn=btn('Afficher l’aperçu',showPreview,'btn small'),cancel=btn('Annuler',()=>dialog.close()),validate=btn('Confirmer et enregistrer',perform,action==='purge'||action==='expire'?'btn danger':'btn');validate.disabled=true;
  const previewBody=el('div',undefined,'g230tablewrap'),message=el('p',undefined,'g230notice'),chosen=[];
+ const safetyBtn=btn('Ouvrir les sauvegardes',()=>{dialog.close();tab('tools');$('gPass')?.scrollIntoView?.({block:'center'});$('gPass')?.focus?.()});
+ safetyBtn.hidden=true;
+ function safetyReady(){
+   const status=window.glpiSafetyStatus231?.();
+   safetyBtn.hidden=!!status?.unlocked;
+   if(!status?.unlocked){message.textContent='Sauvegarde verrouillée : dans Outils, active le mot de passe de sauvegarde (12 caractères minimum) pour cette session. Puis reviens à la sélection. Aucune opération envoyée.';return false}
+   if(status.busy){message.textContent='Une sauvegarde est déjà en cours. Attends sa fin puis affiche à nouveau l’aperçu.';return false}
+   return true;
+ }
  preview=null;
  function addField(key,label,values){
    const row=el('div',undefined,'g230field'),check=el('input');check.type='checkbox';check.setAttribute('aria-label','Modifier '+label);
@@ -182,19 +200,20 @@ function openAction(action,ids){
      for(const [k,v] of Object.entries(patch.controles||{}))result.push([name(r),labels[k],fmt(r.controles?.[k]),fmt(v)]);
      return result;
    });
-   previewBody.replaceChildren(table(['Matériel','Action / champ','Avant','Après'],changes));preview={patch,before};validate.disabled=false;message.textContent='Vérifie les '+changes.length+' ligne(s). Une sauvegarde chiffrée dans le dossier configuré est obligatoire.';
+   previewBody.replaceChildren(table(['Matériel','Action / champ','Avant','Après'],changes));preview={patch,before};validate.disabled=!safetyReady();if(!validate.disabled)message.textContent='Aperçu prêt. Vérifie les données puis confirme. Synchronisation automatique suspendue pendant cet aperçu.';
  }
  async function perform(){
-   if(!preview||batchRunning)return;
+   if(!preview||batchRunning||validate.disabled)return;
+   if(!safetyReady()){validate.disabled=true;return}
    if(!confirm(titles[action]+' : confirmer '+before.length+' fiche(s) ?'))return;
    if(['purge','expire'].includes(action)&&!confirm('DERNIÈRE CONFIRMATION : supprimer définitivement ces '+before.length+' fiches ?'))return;
    batchRunning=true;validate.disabled=cancel.disabled=previewBtn.disabled=true;message.textContent='Sauvegarde chiffrée et opération atomique en cours…';fields.querySelectorAll('input,select').forEach(n=>n.disabled=true);
    try{const r=await window.glpiBatch230(action,preview.before,preview.patch);selected.clear();trashSelected.clear();dialog.close();alert(r.label+' : '+r.count+' fiche(s).');if(hist.open)loadAudit()}
-   catch(e){message.textContent='Opération non confirmée : '+e.message+'\nSynchronise pour vérifier l’état avant tout nouvel essai. Aucun nouvel essai automatique.'}
+   catch(e){safetyBtn.hidden=!!window.glpiSafetyStatus231?.().unlocked;message.textContent='Opération non confirmée : '+e.message+'\nFerme cet aperçu, synchronise et vérifie l’état avant tout nouvel essai. Aucun nouvel essai automatique.'}
    finally{batchRunning=false;cancel.disabled=false;decorate();drawTrash()}
  }
- const bar=el('div',undefined,'g230bar');bar.append(previewBtn,cancel,validate);dialog.append(previewBody,message,bar);dialog.showModal();
- if(action!=='edit')showPreview();
+ const bar=el('div',undefined,'g230bar');bar.append(previewBtn,cancel,safetyBtn,validate);dialog.append(previewBody,message,bar);dialog.showModal();
+ if(action!=='edit')showPreview();else safetyReady();
 }
 // Suppression individuelle : jamais de suppression locale directe dans une base liée.
 $('delete').textContent='Mettre en corbeille';
@@ -203,7 +222,7 @@ $('resetBtn').textContent='Ouvrir la sélection des fiches';
 $('resetBtn').onclick=()=>{tab('posts');$('search').value='';$('filterStatus').value='all';render();selectAll.click();info.textContent='Vérifie la sélection puis clique sur « Mettre en corbeille ». Aucune suppression directe.'};
 const priorRender=render;render=function(){priorRender();decorate();drawTrash()};
 $('search').oninput=render;$('filterStatus').onchange=render;
-const oldTab=tab;tab=function(t){if(t!=='posts')selected.clear();oldTab(t)};
+const oldTab=tab;tab=function(t){const old=currentTab;if(t!==old)nav231++;if(t!=='posts')selected.clear();oldTab(t);if(['editor','scan'].includes(old)&&!['editor','scan'].includes(t))window.glpiResumeSync231?.()};
 window.glpiData230=()=>{decorate();drawTrash();if(!window.glpiState230().connected){audit=[];auditLoaded=false;drawAudit()}else if(hist.open&&!window.glpiState230().busy&&!batchRunning)loadAudit()};
 render();
 })();

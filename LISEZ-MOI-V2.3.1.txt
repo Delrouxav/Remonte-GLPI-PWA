@@ -1,0 +1,57 @@
+REMONTE GLPI V2.3.1 TEST — 19/12/2026
+Correctif V2.3.0 TEST — Android (versionCode 19) et PWA.
+
+IMPORTANT : NE PAS RELANCER LE SCRIPT SQL si la migration V2.3.0 a déjà
+été installée. Les tables, fonctions, politiques, identifiants de fiches
+et clés de stockage local restent inchangés. Le fichier SQL V2.3.0 inclus
+est uniquement conservé comme référence. Le projet Supabase configuré
+reste celui de la version précédente.
+
+CORRECTIONS
+- Les opérations protégées attendent la fin d'une synchronisation déjà
+  en cours. Si nécessaire, une synchronisation ordinaire est lancée AVANT
+  l'aperçu ; aucune mutation de la corbeille ou du lot n'est envoyée.
+- La synchronisation automatique est suspendue pendant l'ouverture et
+  la consultation de l'aperçu ; elle reprend après fermeture. Les conflits
+  éventuels sur un autre appareil sont toujours contrôlés côté serveur
+  au moment de la validation, grâce aux dates de révision.
+- Le retour d'une fiche ou du scanner à la liste programme la reprise de
+  la synchronisation.
+- Les messages distinguent attente de synchronisation, erreur serveur,
+  schéma incomplet, conflit et résultat d'opération incertain.
+- Si le chiffrement est verrouillé, la confirmation est désactivée et
+  un bouton Ouvrir les sauvegardes mène à Outils.
+- Après réouverture de l'application, activer le mot de passe de sauvegarde
+  pour cette session (12 caractères minimum). Le mot de passe n'est pas
+  mémorisé. Le dossier sauvegardes doit être accessible.
+- Sauvegarde chiffrée vérifiée obligatoire avant envoi ; les suppressions
+  définitives nécessitent toujours deux confirmations.
+- Aucun nouvel envoi automatique après une erreur. Fermer l'aperçu,
+  synchroniser et vérifier l'état et le journal avant tout nouvel essai.
+- Sur petit écran, défilement horizontal de la table d'aperçu pour
+  éviter de couper les intitulés.
+
+INSTALLATION
+1. Garder V2.2.1 DÉFINITIVE et V2.3.0 TEST en sauvegarde, ainsi qu'une
+   sauvegarde chiffrée récente des données.
+2. Fermer les anciennes versions de l'application sur tous les appareils
+   pendant la mise à jour pour éviter les écritures concurrentes.
+3. PWA : remplacer les sources dans le même dépôt GitHub Pages et publier
+   (même origine et chemin pour conserver le stockage local). Ouvrir,
+   actualiser, fermer puis rouvrir l'application de bureau. Vérifier
+   V2.3.1 TEST dans l'affichage, Supabase et Outils.
+4. Android : ouvrir RemonteGLPI_Android dans Android Studio, compiler
+   l'APK avec la même signature que la version précédente. Installer
+   par-dessus V2.3.0 TEST sans désinstaller.
+5. Le SQL de V2.3.0 reste compatible. Ne pas modifier le SQL, les droits
+   d'accès ni les paramètres de connexion. Si une erreur de schéma
+   demeure, relever le message exact avant toute intervention.
+6. Tester uniquement des fiches fictives ; ne pas vider la vraie corbeille.
+
+CONTRÔLES
+Voir TESTS_V2.3.1.txt pour les vérifications ciblées. Les 18 scénarios
+locaux de code passent (DOM et API simulés, données fictives). La
+compilation APK, Vivaldi et Chrome réels et le Supabase de l'utilisateur
+n'ont pas été testés avec ce correctif dans cet environnement.
+La validation sur les appareils reste nécessaire : ce n'est pas une
+version DÉFINITIVE. Aucune intervention sur votre base réelle depuis ici.
